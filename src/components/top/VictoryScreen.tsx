@@ -19,10 +19,13 @@ import { getItemShortStatLabel } from '../../data/items';
 import { LEVEL_BY_ID } from '../../data/levels';
 import type { SlotRef } from '../../types/game';
 import { ItemIcon } from '../shared/ItemIcon';
+import { AsheSprite } from '../sprites/AsheSprite';
+import { MissFortuneSprite } from '../sprites/MissFortuneSprite';
 
 export function VictoryScreen() {
   const {
     player,
+    equipment,
     completedLevels,
     mixCount,
     victorySummary,
@@ -103,27 +106,27 @@ export function VictoryScreen() {
           <div className="relative my-2 flex w-full flex-1 flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-[#a8803c] bg-gradient-to-b from-[#5d8267] via-[#3d5c45] to-[#223326] shadow-inner">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,rgba(255,241,184,0.5),transparent_65%)]" />
             {isGrandFinale ? (
-              <svg viewBox="0 0 150 135" className="relative z-10 h-30 w-34 2xl:h-44 2xl:w-48" aria-hidden="true">
-                {/* Ashe (left) */}
-                <path d="M18,125 L28,58 L62,58 L72,125 Z" fill="#23472e" stroke="#d8b972" strokeWidth="2" />
-                <circle cx="45" cy="40" r="14" fill="#2f5c3c" stroke="#e4c986" strokeWidth="2" />
-                <circle cx="45" cy="41" r="9" fill="#f2d6b6" />
-                <path d="M34,54 Q45,62 56,54" stroke="#c23d32" strokeWidth="4" fill="none" strokeLinecap="round" />
-                {/* Freed Miss Fortune (right) */}
-                <path d="M84,48 Q78,84 86,115 L124,115 Q132,84 126,48 Z" fill="#b91c1c" />
-                <path d="M88,125 L95,60 L118,60 L125,125 Z" fill="#1e293b" stroke="#facc15" strokeWidth="2" />
-                <circle cx="106" cy="42" r="10" fill="#f3d5b5" />
-                <path d="M88,35 Q106,20 124,35 L119,39 L93,39 Z" fill="#1e1b24" stroke="#facc15" strokeWidth="1.5" />
-              </svg>
+              <div className="relative z-10 flex h-full w-full items-end justify-center pb-1">
+                <AsheSprite
+                  weapon={equipment.weapon}
+                  shield={equipment.shield}
+                  pose="victory"
+                  animState="idle"
+                  className="-mr-6 h-32 w-auto drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)] 2xl:-mr-8 2xl:h-46"
+                />
+                <MissFortuneSprite
+                  variant="freed"
+                  className="-ml-6 h-32 w-auto drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)] 2xl:-ml-8 2xl:h-46"
+                />
+              </div>
             ) : (
-              <svg viewBox="0 0 120 135" className="relative z-10 h-30 w-26 2xl:h-44 2xl:w-40" aria-hidden="true">
-                <path d="M28,125 L40,56 L80,56 L92,125 Z" fill="#23472e" stroke="#d8b972" strokeWidth="2.5" />
-                <circle cx="60" cy="39" r="17" fill="#2f5c3c" stroke="#e4c986" strokeWidth="2.5" />
-                <circle cx="60" cy="40" r="11" fill="#f2d6b6" />
-                <path d="M46,55 Q60,64 74,55" stroke="#c23d32" strokeWidth="5" fill="none" strokeLinecap="round" />
-                <line x1="78" y1="62" x2="104" y2="18" stroke="#f4f7fa" strokeWidth="4.5" strokeLinecap="round" />
-                <line x1="74" y1="53" x2="86" y2="61" stroke="#e0b24c" strokeWidth="4" strokeLinecap="round" />
-              </svg>
+              <AsheSprite
+                weapon={equipment.weapon}
+                shield={equipment.shield}
+                pose="victory"
+                animState="idle"
+                className="relative z-10 h-34 w-auto drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)] 2xl:h-48"
+              />
             )}
             {summary.leveledUp && (
               <div className="absolute right-2 bottom-2 left-2 z-20 rounded-md border border-[#fde047] bg-gradient-to-r from-[#6b450d] via-[#b87b16] to-[#6b450d] px-2 py-1 text-center shadow-lg">

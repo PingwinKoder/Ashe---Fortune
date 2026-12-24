@@ -311,5 +311,18 @@
   animation: stormFlash 7.5s ease-in-out infinite;
 }
 
+@keyframes idleBreathe {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.8px);
+  }
+}
+
+.animate-idle-breathe {
+  animation: idleBreathe 2.6s ease-in-out infinite;
+}
+
 
 

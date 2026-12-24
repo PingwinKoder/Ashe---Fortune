@@ -23,10 +23,12 @@ import { FACTION_META } from '../../data/mockGameData';
 import type {
   BiomeType,
   EnemyFaction,
-  EnemyInstance,
   FloatingCombatText,
   FloatingTextKind,
 } from '../../types/game';
+import { AsheSprite } from '../sprites/AsheSprite';
+import { EnemySprite } from '../sprites/EnemySprite';
+import { MissFortuneSprite } from '../sprites/MissFortuneSprite';
 
 function FactionIcon({
   faction,
@@ -229,28 +231,24 @@ function BiomeBackdrop({
         </svg>
 
         {/* Miss Fortune's Hanging Iron Cage on the right background of the terrace */}
-        <div className="absolute right-4 bottom-16 z-0 flex flex-col items-center opacity-92 xl:right-8 2xl:bottom-20">
+        <div className="absolute right-4 bottom-15 z-0 flex flex-col items-center opacity-95 xl:right-8 2xl:bottom-20">
           {/* Hanging chain */}
-          <div className="h-8 w-1 bg-gradient-to-b from-[#4b4754] to-[#8f879c]" />
+          <div className="h-7 w-1 bg-gradient-to-b from-[#4b4754] to-[#8f879c]" />
           {/* Iron cage frame */}
-          <div className="relative flex h-24 w-18 flex-col items-center justify-end overflow-hidden rounded-t-2xl border-2 border-[#7f788c] bg-[#16121d]/80 shadow-[0_0_16px_rgba(0,0,0,0.7)] 2xl:h-30 2xl:w-22">
-            {/* Captive Miss Fortune stylized silhouette (red hair & pirate hat) */}
-            <svg viewBox="0 0 60 72" className="h-18 w-14 2xl:h-22 2xl:w-18" aria-hidden="true">
-              {/* Flowing crimson hair */}
-              <path d="M16,28 Q12,48 18,62 L42,62 Q48,48 44,28 Z" fill="#b91c1c" />
-              {/* Coat */}
-              <path d="M18,66 L23,40 L37,40 L42,66 Z" fill="#1e293b" stroke="#eab308" strokeWidth="1.5" />
-              {/* Head */}
-              <circle cx="30" cy="27" r="8" fill="#f3d5b5" />
-              {/* Captain hat */}
-              <path d="M16,22 Q30,11 44,22 L40,25 L20,25 Z" fill="#1e1b24" stroke="#eab308" strokeWidth="1.2" />
-            </svg>
-            {/* Vertical iron cage bars */}
-            <div className="pointer-events-none absolute inset-0 flex justify-evenly">
-              <div className="h-full w-[2px] bg-[#7c748a]/85" />
-              <div className="h-full w-[2px] bg-[#7c748a]/85" />
-              <div className="h-full w-[2px] bg-[#7c748a]/85" />
+          <div className="relative flex h-28 w-20 flex-col items-center justify-end overflow-hidden rounded-t-2xl border-2 border-[#7f788c] bg-[#16121d]/80 shadow-[0_0_18px_rgba(0,0,0,0.75)] 2xl:h-38 2xl:w-28">
+            {/* Captive Miss Fortune detailed sprite */}
+            <MissFortuneSprite
+              variant="captive"
+              className="relative z-0 h-[94%] w-auto"
+            />
+            {/* Vertical iron cage bars in front of Miss Fortune */}
+            <div className="pointer-events-none absolute inset-0 z-10 flex justify-evenly">
+              <div className="h-full w-[2.5px] bg-[#7c748a]/88 shadow-[1px_0_2px_rgba(0,0,0,0.7)]" />
+              <div className="h-full w-[2.5px] bg-[#7c748a]/88 shadow-[1px_0_2px_rgba(0,0,0,0.7)]" />
+              <div className="h-full w-[2.5px] bg-[#7c748a]/88 shadow-[1px_0_2px_rgba(0,0,0,0.7)]" />
             </div>
+            {/* Horizontal iron crossbar */}
+            <div className="pointer-events-none absolute top-1/2 right-0 left-0 z-10 h-[2px] bg-[#6d657a]/75" />
           </div>
           <span className="mt-0.5 rounded border border-[#b58735] bg-[#21150c]/90 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#fad887] shadow">
             Miss Fortune
@@ -316,96 +314,6 @@ function BiomeBackdrop({
   );
 }
 
-function EnemySprite({ enemy }: { enemy: EnemyInstance }) {
-  const isBoss = enemy.size === 'boss';
-  const isLarge = enemy.size === 'large';
-
-  const boxSizeClass = isBoss
-    ? 'h-34 w-30 2xl:h-46 2xl:w-40'
-    : isLarge
-      ? 'h-30 w-26 2xl:h-42 2xl:w-36'
-      : 'h-24 w-22 2xl:h-34 2xl:w-28';
-
-  const frameBorderClass = isBoss
-    ? 'border-[#f59e0b] bg-gradient-to-b from-[#4f1919]/90 to-[#1f0a0c]/95 shadow-[0_0_24px_rgba(245,158,11,0.45)]'
-    : enemy.faction === 'werewolf'
-      ? 'border-[#7fa1d6]/90 bg-gradient-to-b from-[#2c364d]/88 to-[#151a26]/94'
-      : enemy.faction === 'draugr'
-        ? 'border-[#d96c3f]/90 bg-gradient-to-b from-[#3d2520]/88 to-[#1a100e]/94'
-        : 'border-[#b87c4b]/90 bg-gradient-to-b from-[#453224]/88 to-[#21160e]/94';
-
-  const bodyFill =
-    enemy.faction === 'werewolf'
-      ? '#4c5770'
-      : enemy.faction === 'draugr'
-        ? '#394f4c'
-        : '#664a37';
-
-  const eyeColor =
-    enemy.faction === 'werewolf'
-      ? '#ffcf4d'
-      : enemy.faction === 'draugr'
-        ? '#67e8f9'
-        : '#fca5a5';
-
-  return (
-    <div
-      className={`relative flex items-center justify-center rounded-xl border-2 shadow-xl backdrop-blur-[1px] ${boxSizeClass} ${frameBorderClass}`}
-    >
-      <svg viewBox="0 0 100 115" className="h-[88%] w-[88%]" aria-hidden="true">
-        <path
-          d={
-            isBoss || isLarge
-              ? 'M12,102 L18,40 L50,26 L82,40 L88,102 Z'
-              : 'M22,102 L28,46 L50,36 L72,46 L78,102 Z'
-          }
-          fill={bodyFill}
-          stroke={isBoss ? '#fbbf24' : '#d6b09a'}
-          strokeWidth={isBoss ? '2.8' : '2'}
-        />
-        {enemy.faction === 'werewolf' && (
-          <>
-            <polygon points="34,34 27,10 44,24" fill={bodyFill} stroke="#cbd5e1" strokeWidth="1.5" />
-            <polygon points="66,34 73,10 56,24" fill={bodyFill} stroke="#cbd5e1" strokeWidth="1.5" />
-          </>
-        )}
-        {enemy.faction === 'draugr' && (
-          <>
-            <path d="M32,26 Q22,14 29,6" stroke="#d6d3d1" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-            <path d="M68,26 Q78,14 71,6" stroke="#d6d3d1" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-          </>
-        )}
-        {isBoss && (
-          <polygon
-            points="36,18 42,6 50,15 58,6 64,18"
-            fill="#facc15"
-            stroke="#78350f"
-            strokeWidth="1.5"
-          />
-        )}
-        <circle
-          cx="50"
-          cy="31"
-          r={isBoss ? '15' : '13'}
-          fill="#2d2729"
-          stroke={isBoss ? '#fbbf24' : '#d6b09a'}
-          strokeWidth="2"
-        />
-        <circle cx="44" cy="29" r="2.5" fill={eyeColor} />
-        <circle cx="55" cy="29" r="2.5" fill={eyeColor} />
-        <line x1="28" y1="64" x2="6" y2="48" stroke="#f5cbb7" strokeWidth="4" strokeLinecap="round" />
-        {(isBoss || isLarge) && (
-          <line x1="28" y1="74" x2="8" y2="66" stroke="#f5cbb7" strokeWidth="3.5" strokeLinecap="round" />
-        )}
-      </svg>
-
-      <span className="absolute right-1.5 bottom-1 rounded bg-[#140c0a]/80 px-1 py-0.5 text-[8px] font-bold tracking-wider text-[#f3d1bd] uppercase">
-        {isBoss ? 'Boss' : isLarge ? 'Elita' : 'Wróg'}
-      </span>
-    </div>
-  );
-}
-
 export function BattleArena() {
   const {
     player,
@@ -457,23 +365,6 @@ export function BattleArena() {
 
   const factionInfo =
     (currentEnemy && FACTION_META[currentEnemy.faction]) || FACTION_META.normal;
-
-  const weaponElement = equipment?.weapon?.element ?? 'normal';
-  const shieldElement = equipment?.shield?.element ?? 'normal';
-
-  const bladeStroke =
-    weaponElement === 'silver'
-      ? '#7dd3fc'
-      : weaponElement === 'sunfire'
-        ? '#fb923c'
-        : '#e2e8f0';
-
-  const shieldStroke =
-    shieldElement === 'silver'
-      ? '#7dd3fc'
-      : shieldElement === 'sunfire'
-        ? '#fb923c'
-        : '#d4a23e';
 
   const hasHpPenalty = (computedStats?.penalties?.hp ?? 0) < 0;
   const isMarching = combat.phase === 'marching';
@@ -685,46 +576,20 @@ export function BattleArena() {
           </div>
         )}
 
-        {/* Ashe */}
+        {/* Ashe — standing directly on the ground shadow without card frame */}
         <div className={`relative flex flex-col items-center ${asheAnimClass}`}>
           {renderFloatingTexts(asheTexts)}
-          <div className="mb-1 rounded-full border border-[#d6b267]/80 bg-[#25180f]/85 px-2.5 py-0.5 text-[11px] font-semibold text-[#f7e7c4] shadow">
+          <div className="mb-0.5 rounded-full border border-[#d6b267]/80 bg-[#25180f]/85 px-2.5 py-0.5 text-[11px] font-semibold text-[#f7e7c4] shadow">
             Ashe
           </div>
-          <div
-            className={`relative flex h-24 w-22 items-center justify-center rounded-xl border-2 bg-gradient-to-b from-[#2f4534]/88 to-[#1b291f]/92 shadow-xl backdrop-blur-[1px] 2xl:h-36 2xl:w-28 ${
-              combat.asheAnim === 'block'
-                ? 'border-[#60a5fa] shadow-[0_0_20px_rgba(96,165,250,0.75)]'
-                : combat.asheAnim === 'heal'
-                  ? 'border-[#4ade80] shadow-[0_0_20px_rgba(74,222,128,0.75)]'
-                  : 'border-[#d4aa57]/80'
-            }`}
-          >
-            <svg viewBox="0 0 90 110" className="h-[88%] w-[88%]" aria-hidden="true">
-              <path d="M22,98 L30,42 L60,42 L68,98 Z" fill="#2d5a3b" stroke="#a6c797" strokeWidth="2" />
-              <circle cx="45" cy="28" r="14" fill="#3a6b48" stroke="#c8d9b8" strokeWidth="2" />
-              <circle cx="46" cy="29" r="9" fill="#f0d5b5" />
-              <path d="M35,41 Q45,48 56,41" stroke="#b83b32" strokeWidth="4" fill="none" strokeLinecap="round" />
-              {equipment.weapon && (
-                <>
-                  <line x1="58" y1="62" x2="84" y2="40" stroke={bladeStroke} strokeWidth="4.5" strokeLinecap="round" />
-                  <line x1="56" y1="57" x2="64" y2="66" stroke="#d4a23e" strokeWidth="3.5" strokeLinecap="round" />
-                </>
-              )}
-              {equipment.shield && (
-                <path
-                  d="M14,54 L31,54 L29,76 L22.5,84 L16,76 Z"
-                  fill="#473322"
-                  stroke={shieldStroke}
-                  strokeWidth="2.5"
-                />
-              )}
-            </svg>
-            <span className="absolute right-1.5 bottom-1 text-[8px] font-medium tracking-wider text-[#b7cfa8] uppercase">
-              Bohaterka
-            </span>
-          </div>
-          <div className="-mt-1.5 h-3 w-22 rounded-full bg-[#1a130b]/45 blur-[2px]" />
+          <AsheSprite
+            weapon={equipment?.weapon ?? null}
+            shield={equipment?.shield ?? null}
+            pose="combat"
+            animState={isMarching ? 'march' : combat.asheAnim}
+            className="h-28 w-auto drop-shadow-[0_4px_6px_rgba(0,0,0,0.48)] 2xl:h-44"
+          />
+          <div className="-mt-2 h-3.5 w-24 rounded-full bg-[#1a130b]/50 blur-[2px] 2xl:w-32" />
         </div>
 
         {/* Center Phase Badge */}
@@ -737,7 +602,7 @@ export function BattleArena() {
           </span>
         </div>
 
-        {/* Current Enemy */}
+        {/* Current Enemy — standing directly on the ground shadow without card frame */}
         {currentEnemy && (
           <div
             className={`relative flex flex-col items-center transition-opacity duration-300 ${enemyAnimClass} ${
@@ -745,7 +610,7 @@ export function BattleArena() {
             }`}
           >
             {renderFloatingTexts(enemyTexts)}
-            <div className="mb-1 flex items-center gap-1 rounded-full border border-[#c76454]/85 bg-[#2e1412]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#ffdcd4] shadow">
+            <div className="mb-0.5 flex items-center gap-1 rounded-full border border-[#c76454]/85 bg-[#2e1412]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#ffdcd4] shadow">
               {currentEnemy.isBoss ? (
                 <Crown className="h-3 w-3 text-[#facc15]" />
               ) : (
@@ -754,15 +619,15 @@ export function BattleArena() {
               <span>{currentEnemy.name}</span>
             </div>
 
-            <EnemySprite enemy={currentEnemy} />
+            <EnemySprite classId={currentEnemy.classId} size={currentEnemy.size} />
 
             <div
-              className={`-mt-1.5 h-3.5 rounded-full bg-[#1a130b]/45 blur-[2px] ${
+              className={`-mt-2 h-3.5 rounded-full bg-[#1a130b]/50 blur-[2px] ${
                 currentEnemy.size === 'boss'
-                  ? 'w-30'
+                  ? 'w-36 2xl:w-48'
                   : currentEnemy.size === 'large'
-                    ? 'w-26'
-                    : 'w-22'
+                    ? 'w-30 2xl:w-40'
+                    : 'w-24 2xl:w-32'
               }`}
             />
           </div>

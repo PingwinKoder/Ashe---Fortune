@@ -15,6 +15,7 @@ import {
 import { ELEMENT_META, getItemShortStatLabel } from '../../data/items';
 import type { EquipmentSlotKey, ItemInstance, SlotRef } from '../../types/game';
 import { ItemIcon } from '../shared/ItemIcon';
+import { AsheSprite } from '../sprites/AsheSprite';
 
 export function CharacterPanel() {
   const {
@@ -114,20 +115,6 @@ export function CharacterPanel() {
 
   const weapon = equipment.weapon;
   const shield = equipment.shield;
-
-  const bladeStroke =
-    weapon?.element === 'silver'
-      ? '#7dd3fc'
-      : weapon?.element === 'sunfire'
-        ? '#fb923c'
-        : '#e2e8f0';
-
-  const shieldStroke =
-    shield?.element === 'silver'
-      ? '#7dd3fc'
-      : shield?.element === 'sunfire'
-        ? '#fb923c'
-        : '#d4a23e';
 
   return (
     <section
@@ -236,88 +223,13 @@ export function CharacterPanel() {
               )}
             </div>
 
-            <svg
-              viewBox="0 0 110 120"
-              className="relative z-10 h-[84%] max-h-32 w-auto 2xl:max-h-44"
-              aria-hidden="true"
-            >
-              <ellipse cx="55" cy="109" rx="28" ry="5" fill="#0d120e" fillOpacity="0.65" />
-              <rect x="42" y="88" width="9" height="19" rx="3" fill="#4a311e" />
-              <rect x="59" y="88" width="9" height="19" rx="3" fill="#4a311e" />
-              <path
-                d="M32,94 L40,44 L70,44 L78,94 Z"
-                fill="#2d5a3b"
-                stroke="#91b384"
-                strokeWidth="1.8"
-              />
-              <rect x="41" y="65" width="28" height="5" rx="1.5" fill="#704922" />
-              <rect x="52" y="64.5" width="6" height="6" rx="1" fill="#d9aa43" />
-              <circle cx="55" cy="28" r="14" fill="#3a6b48" stroke="#b9cfab" strokeWidth="1.8" />
-              <circle cx="55" cy="29" r="9" fill="#eed0ae" />
-              <path
-                d="M44,42 Q55,49 66,42"
-                stroke="#ba3b32"
-                strokeWidth="4.5"
-                fill="none"
-                strokeLinecap="round"
-              />
-
-              {/* Visual Weapon in Ashe's hand */}
-              {weapon && (
-                <g>
-                  {weapon.element !== 'normal' && (
-                    <line
-                      x1="34"
-                      y1="72"
-                      x2="12"
-                      y2="42"
-                      stroke={bladeStroke}
-                      strokeWidth="9"
-                      strokeOpacity="0.32"
-                      strokeLinecap="round"
-                    />
-                  )}
-                  <line
-                    x1="34"
-                    y1="72"
-                    x2="12"
-                    y2="42"
-                    stroke={bladeStroke}
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                  <line
-                    x1="28"
-                    y1="72"
-                    x2="37"
-                    y2="65"
-                    stroke="#d9aa43"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                </g>
-              )}
-
-              {/* Visual Shield in Ashe's offhand */}
-              {shield && (
-                <g>
-                  {shield.element !== 'normal' && (
-                    <path
-                      d="M72,54 L94,54 L91,79 L83,89 L75,79 Z"
-                      fill={shieldStroke}
-                      fillOpacity="0.28"
-                    />
-                  )}
-                  <path
-                    d="M74,56 L92,56 L89.5,77 L83,86 L76.5,77 Z"
-                    fill="#473322"
-                    stroke={shieldStroke}
-                    strokeWidth="2.5"
-                  />
-                  <circle cx="83" cy="69" r="3" fill={shieldStroke} />
-                </g>
-              )}
-            </svg>
+            <AsheSprite
+              weapon={weapon}
+              shield={shield}
+              pose="paperdoll"
+              animState="idle"
+              className="relative z-10 mt-3 h-[90%] max-h-34 w-auto drop-shadow-[0_3px_5px_rgba(0,0,0,0.45)] 2xl:max-h-48"
+            />
 
             <span className="absolute right-1.5 bottom-1 rounded bg-[#140e09]/75 px-1.5 py-0.5 text-[8px] font-medium tracking-wider text-[#b7c4ac] uppercase">
               {weapon || shield ? 'Ekwipunek aktywny' : 'Podgląd Ashe'}
