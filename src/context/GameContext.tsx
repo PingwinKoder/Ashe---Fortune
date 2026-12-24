@@ -114,7 +114,7 @@ export function parseSlotRef(raw: string | null | undefined): SlotRef | null {
   }
   if (zone === 'loot') {
     const index = Number(key);
-    if (!Number.isNaN(index) && index >= 0 && index < 4) {
+    if (!Number.isNaN(index) && index >= 0 && index < 3) {
       return { zone: 'loot', index };
     }
   }
@@ -343,7 +343,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     null,
   );
   const [victoryLoot, setVictoryLoot] = useState<(ItemInstance | null)[]>([
-    null,
     null,
     null,
     null,
@@ -965,19 +964,31 @@ export function GameProvider({ children }: { children: ReactNode }) {
           playBlock();
           texts.push({ target: 'ashe', text: 'BLOK! 0', kind: 'block' });
         } else {
-          if (enemyAtkResult.shieldRelation === 'enemy_bonus') {
-            playElemental();
+          if (enemyAtkResult.isCrit) {
+            playCrit();
+            if (enemyAtkResult.shieldRelation === 'enemy_bonus') {
+              playElemental();
+            }
+            texts.push({
+              target: 'ashe',
+              text: `KRYT WROGA! -${enemyAtkResult.damage}`,
+              kind: 'enemy_crit',
+            });
           } else {
-            playHit();
+            if (enemyAtkResult.shieldRelation === 'enemy_bonus') {
+              playElemental();
+            } else {
+              playHit();
+            }
+            texts.push({
+              target: 'ashe',
+              text: `-${enemyAtkResult.damage}`,
+              kind:
+                enemyAtkResult.shieldRelation === 'enemy_bonus'
+                  ? 'enemy_elemental_bonus'
+                  : 'normal',
+            });
           }
-          texts.push({
-            target: 'ashe',
-            text: `-${enemyAtkResult.damage}`,
-            kind:
-              enemyAtkResult.shieldRelation === 'enemy_bonus'
-                ? 'enemy_elemental_bonus'
-                : 'normal',
-          });
 
           if (enemyAtkResult.shieldRelation === 'resist') {
             texts.push({
@@ -1107,7 +1118,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   );
 
   const isConsumableItem = (item: ItemInstance): boolean =>
-    item.category === 'potion' || item.category === 'food';
+    item.category === 'potion' ||
+    item.category === 'food' ||
+    Boolean(item.edible);
 
   const canAcceptItemInSlot = useCallback(
     (item: ItemInstance, target: SlotRef): boolean => {
@@ -1743,7 +1756,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setSelectedSource(null);
     setTooltipAnchor(null);
     setVictorySummary(null);
-    setVictoryLoot([null, null, null, null]);
+    setVictoryLoot([null, null, null]);
     setSelectedStageId('1');
     setCombat(
       createIdleCombatState(

@@ -23,6 +23,13 @@ const BASIC_ACCESSORIES = [
   'bracelet_lck',
 ];
 
+const LARGE_ACCESSORIES = [
+  'large_medallion_hp',
+  'large_bracelet_def',
+  'large_medallion_atk',
+  'large_bracelet_lck',
+];
+
 const ROYAL_JEWELRY = [
   'royal_jewelry_hp',
   'royal_jewelry_def',
@@ -109,7 +116,6 @@ export const LEVELS: LevelDefinition[] = [
     baseXp: 48,
     wave: [
       { classId: 'footman', level: 4 },
-      { classId: 'werewolf_hunter', level: 4 },
       { classId: 'footman', level: 4 },
       { classId: 'werewolf_hunter', level: 4 },
     ],
@@ -307,12 +313,12 @@ export const LEVELS: LevelDefinition[] = [
     ],
     lootPool: [
       ...LARGE_POTIONS,
-      ...BASIC_ACCESSORIES,
+      ...LARGE_ACCESSORIES,
       'beast_bone',
       'silver_shard',
       'sunfire_ember',
     ],
-    keyLootPreview: ['potion_lg_hp', 'potion_lg_atk', 'beast_bone', 'medallion_hp'],
+    keyLootPreview: ['potion_lg_hp', 'potion_lg_atk', 'large_medallion_hp', 'beast_bone'],
   },
   {
     id: '11',
@@ -365,7 +371,7 @@ export const LEVELS: LevelDefinition[] = [
     lootPool: [
       'steel_sword',
       ...LARGE_POTIONS,
-      ...BASIC_ACCESSORIES,
+      ...LARGE_ACCESSORIES,
       'beast_bone',
       'silver_shard',
       'sunfire_ember',
@@ -375,7 +381,7 @@ export const LEVELS: LevelDefinition[] = [
   {
     id: 'B2',
     code: 'B2',
-    levelNumber: 15,
+    levelNumber: 12,
     name: 'Leże Pradawnego Alfy',
     act: 2,
     biome: 'ruins',
@@ -386,9 +392,9 @@ export const LEVELS: LevelDefinition[] = [
     branchFrom: '12',
     baseXp: 480,
     wave: [
-      { classId: 'werewolf_hunter', level: 13 },
-      { classId: 'werewolf_berserker', level: 14 },
-      { classId: 'ancient_werewolf_alpha', level: 15 },
+      { classId: 'werewolf_hunter', level: 11 },
+      { classId: 'werewolf_berserker', level: 12 },
+      { classId: 'ancient_werewolf_alpha', level: 10 },
     ],
     lootPool: [
       'poison_vial',
@@ -742,7 +748,7 @@ export const LEVELS: LevelDefinition[] = [
       { classId: 'heavy_knight', level: 22 },
       { classId: 'werewolf_berserker', level: 23 },
       { classId: 'draugr_chieftain', level: 23 },
-      { classId: 'ancient_werewolf_alpha', level: 22 },
+      { classId: 'ancient_werewolf_alpha', level: 15 },
     ],
     // EXCLUSIVE drop table: Ostrze Prawdziwego Lodu + 4 Królewskie Biżuterie!
     lootPool: [

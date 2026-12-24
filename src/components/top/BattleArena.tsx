@@ -49,6 +49,8 @@ function getFloatingTextStyle(kind: FloatingTextKind): string {
   switch (kind) {
     case 'crit':
       return 'text-base font-extrabold text-[#ffe46b] drop-shadow-[0_2px_4px_rgba(180,20,20,0.95)] bg-[#591111]/85 border border-[#facc15] px-2 py-0.5 rounded-md';
+    case 'enemy_crit':
+      return 'text-sm font-extrabold text-[#ffd29d] drop-shadow-[0_2px_4px_rgba(120,10,10,0.95)] bg-[#6e120c]/95 border border-[#f97316] px-2 py-0.5 rounded-md shadow-lg';
     case 'elemental_bonus':
       return 'text-xs font-extrabold tracking-wide text-[#ffcf70] bg-[#3b1c08]/90 border border-[#fb923c] px-2 py-0.5 rounded-md shadow';
     case 'elemental_weak':

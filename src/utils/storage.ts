@@ -1,6 +1,10 @@
 import { ITEM_TEMPLATES } from '../data/items';
 import { LEVEL_BY_ID } from '../data/levels';
 import { INITIAL_PLAYER } from '../data/mockGameData';
+import {
+  applyXpAndLevelUps,
+  getXpThresholdForLevel,
+} from '../engine/combat';
 import type {
   CraftingSlotsState,
   ElementType,
@@ -69,6 +73,29 @@ function sanitizeItem(raw: unknown): ItemInstance | null {
     ? sanitizePartialStats(raw.maxCaps)
     : { ...tpl.maxCaps };
 
+  // Migrate old saved limits: clamp innate template caps & stats to current tpl.maxCaps
+  const tplCapValues = Object.values(tpl.maxCaps).filter(
+    (v): v is number => typeof v === 'number' && v > 0,
+  );
+  const tplPrimaryCap = tplCapValues.length > 0 ? Math.max(...tplCapValues) : 0;
+
+  for (const key of ['hp', 'atk', 'def', 'lck'] as const) {
+    const innateCap = tpl.maxCaps[key];
+    if (typeof innateCap === 'number') {
+      maxCaps[key] = innateCap;
+      if (typeof stats[key] === 'number' && stats[key]! > innateCap) {
+        stats[key] = innateCap;
+      }
+    } else if (tplPrimaryCap > 0) {
+      if (typeof maxCaps[key] === 'number' && maxCaps[key]! > tplPrimaryCap) {
+        maxCaps[key] = tplPrimaryCap;
+      }
+      if (typeof stats[key] === 'number' && stats[key]! > tplPrimaryCap) {
+        stats[key] = tplPrimaryCap;
+      }
+    }
+  }
+
   const penaltyObj = isObject(raw.penalty)
     ? sanitizePartialStats(raw.penalty)
     : undefined;
@@ -91,6 +118,7 @@ function sanitizeItem(raw: unknown): ItemInstance | null {
     canEnchant: typeof raw.canEnchant === 'boolean' ? raw.canEnchant : tpl.canEnchant,
     element: sanitizeElement(raw.element, tpl.defaultElement ?? 'normal'),
     penalty: hasPenalty ? penaltyObj : undefined,
+    edible: tpl.edible,
     description:
       typeof raw.description === 'string' && raw.description.length > 0
         ? raw.description
@@ -103,18 +131,32 @@ function sanitizePlayer(raw: unknown): PlayerState {
     return { ...INITIAL_PLAYER, baseStats: { ...INITIAL_PLAYER.baseStats } };
   }
   const rawBase = isObject(raw.baseStats) ? raw.baseStats : {};
-  return {
+  const level = Math.max(1, Math.round(safeNum(raw.level, INITIAL_PLAYER.level)));
+  const xp = Math.max(0, Math.round(safeNum(raw.xp, INITIAL_PLAYER.xp)));
+  const xpToNext = getXpThresholdForLevel(level);
+
+  const sanitizedBase: PlayerState = {
     name: typeof raw.name === 'string' && raw.name.length > 0 ? raw.name : INITIAL_PLAYER.name,
     title: typeof raw.title === 'string' && raw.title.length > 0 ? raw.title : INITIAL_PLAYER.title,
-    level: Math.max(1, Math.round(safeNum(raw.level, INITIAL_PLAYER.level))),
-    xp: Math.max(0, Math.round(safeNum(raw.xp, INITIAL_PLAYER.xp))),
-    xpToNext: Math.max(20, Math.round(safeNum(raw.xpToNext, INITIAL_PLAYER.xpToNext))),
+    level,
+    xp: 0,
+    xpToNext,
     baseStats: {
       hp: Math.max(1, Math.round(safeNum(rawBase.hp, INITIAL_PLAYER.baseStats.hp))),
       atk: Math.max(1, Math.round(safeNum(rawBase.atk, INITIAL_PLAYER.baseStats.atk))),
       def: Math.max(0, Math.round(safeNum(rawBase.def, INITIAL_PLAYER.baseStats.def))),
       lck: Math.max(0, Math.round(safeNum(rawBase.lck, INITIAL_PLAYER.baseStats.lck))),
     },
+  };
+
+  // Re-apply saved XP against the recalculated threshold so old saves (e.g. 60/120) cleanly promote
+  if (xp >= xpToNext) {
+    return applyXpAndLevelUps(sanitizedBase, xp).nextPlayer;
+  }
+
+  return {
+    ...sanitizedBase,
+    xp,
   };
 }
 

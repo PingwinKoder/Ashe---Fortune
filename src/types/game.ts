@@ -86,6 +86,7 @@ export interface ItemTemplate {
   canEnchant: boolean;
   defaultElement?: ElementType;
   penalty?: PartialStats;
+  edible?: boolean;
   description: string;
 }
 
@@ -102,6 +103,7 @@ export interface ItemInstance {
   canEnchant: boolean;
   element: ElementType;
   penalty?: PartialStats;
+  edible?: boolean;
   description: string;
 }
 
@@ -179,6 +181,7 @@ export type CombatTurnActor = 'ashe' | 'enemy';
 export type FloatingTextKind =
   | 'normal'
   | 'crit'
+  | 'enemy_crit'
   | 'elemental_bonus'
   | 'elemental_weak'
   | 'block'

@@ -58,7 +58,7 @@ export const SPECIAL_RECIPES: RecipeDefinition[] = [
     ingredientA: 'Znak Łowcy',
     ingredientB: 'Znak Łowcy',
     resultName: 'Pieczęć Starszego Łowcy',
-    resultSummary: '600/600 ATK i 600/600 DEF',
+    resultSummary: '250/600 ATK i 100/600 DEF',
     hint: 'Dwie identyczne odznaki łowców połączone w jedną pieczęć.',
   },
   {
@@ -334,16 +334,19 @@ function evaluateFixedRecipe(
     };
 
     const essence = createItemInstance(templateMap[bestKey]);
-    essence.stats = { [bestKey]: Math.min(cap, bestVal) };
+    const bottledVal = Math.min(cap, bestVal);
+    essence.stats = { [bestKey]: bottledVal };
     essence.maxCaps = { [bestKey]: cap };
 
-    let warningMessage: string | undefined;
+    let warningMessage: string;
     if (posStats.length > 1) {
       const lostLabels = posStats
         .slice(1)
         .map(([k]) => STAT_META[k].label)
         .join(', ');
-      warningMessage = `Uwaga! Pusta Fiolka wyciągnie tylko ${STAT_META[bestKey].label} (${Math.min(cap, bestVal)}/${cap}) — statystyka ${lostLabels} przepadnie bezpowrotnie!`;
+      warningMessage = `Uwaga! ${sourceItem.name} zostanie zużyty i przelany do fiolki jako ${STAT_META[bestKey].label} (${bottledVal}/${cap}) — statystyka ${lostLabels} przepadnie bezpowrotnie!`;
+    } else {
+      warningMessage = `Uwaga! Oryginalny przedmiot (${sourceItem.name}) zostanie zużyty i przelany do fiolki jako ${STAT_META[bestKey].label} (${bottledVal}/${cap}).`;
     }
 
     return {
@@ -408,10 +411,29 @@ function planStandardUpgrade(
     };
   }
 
-  // Sort ingredient stats so highest value applies first
+  // Sort ingredient stats so highest value is first
   ingredientStats.sort((a, b) => b[1] - a[1]);
 
   const primaryKey = getPrimaryStatKey(left);
+  const existingLeftKeys = getPositiveStats(left.stats).map(([k]) => k);
+
+  // Restrict transfer from multi-stat ingredients to ONE single most relevant stat:
+  // 1) matches base's primary stat -> 2) matches any existing stat on base -> 3) highest positive stat on ingredient
+  let chosenEntry: [StatKey, number] = ingredientStats[0];
+  const primaryMatch = primaryKey
+    ? ingredientStats.find(([k]) => k === primaryKey)
+    : undefined;
+  if (primaryMatch) {
+    chosenEntry = primaryMatch;
+  } else {
+    const existingMatch = ingredientStats.find(([k]) =>
+      existingLeftKeys.includes(k),
+    );
+    if (existingMatch) {
+      chosenEntry = existingMatch;
+    }
+  }
+
   const nextStats: PartialStats = { ...left.stats };
   const nextCaps: PartialStats = { ...left.maxCaps };
   const gainedSummaries: string[] = [];
@@ -419,52 +441,49 @@ function planStandardUpgrade(
   let incomingDisplacingStat: StatKey | undefined;
   let totalGain = 0;
 
-  for (const [statKey, ingVal] of ingredientStats) {
-    const activeKeys = getPositiveStats(nextStats).map(([k]) => k);
-    const alreadyPresent = activeKeys.includes(statKey);
+  const [statKey, ingVal] = chosenEntry;
+  const activeKeys = getPositiveStats(nextStats).map(([k]) => k);
+  const alreadyPresent = activeKeys.includes(statKey);
 
-    // 2-stat limit check: if left already has 2 distinct positive stats and incoming is a 3rd
-    if (!alreadyPresent && activeKeys.length >= 2) {
-      // Protect primary stat; displace the weaker / secondary stat
-      const candidates = activeKeys.filter((k) => k !== primaryKey);
-      let victim: StatKey;
-      if (candidates.length > 0) {
-        candidates.sort((a, b) => (nextStats[a] ?? 0) - (nextStats[b] ?? 0));
-        victim = candidates[0];
-      } else {
-        const sortedAll = [...activeKeys].sort(
-          (a, b) => (nextStats[a] ?? 0) - (nextStats[b] ?? 0),
-        );
-        victim = sortedAll[0];
-      }
-
-      delete nextStats[victim];
-      // Remove non-innate cap for displaced secondary stat
-      const tplCaps = ITEM_TEMPLATES[left.templateId]?.maxCaps ?? {};
-      if (typeof tplCaps[victim] !== 'number') {
-        delete nextCaps[victim];
-      }
-
-      displacedStat = victim;
-      incomingDisplacingStat = statKey;
+  // 2-stat limit check: if left already has 2 distinct positive stats and incoming is a 3rd
+  if (!alreadyPresent && activeKeys.length >= 2) {
+    const candidates = activeKeys.filter((k) => k !== primaryKey);
+    let victim: StatKey;
+    if (candidates.length > 0) {
+      candidates.sort((a, b) => (nextStats[a] ?? 0) - (nextStats[b] ?? 0));
+      victim = candidates[0];
+    } else {
+      const sortedAll = [...activeKeys].sort(
+        (a, b) => (nextStats[a] ?? 0) - (nextStats[b] ?? 0),
+      );
+      victim = sortedAll[0];
     }
 
-    const cap = nextCaps[statKey] ?? baseCap;
-    const currentVal = nextStats[statKey] ?? 0;
-
-    if (currentVal >= cap) {
-      continue;
+    delete nextStats[victim];
+    const tplCaps = ITEM_TEMPLATES[left.templateId]?.maxCaps ?? {};
+    if (typeof tplCaps[victim] !== 'number') {
+      delete nextCaps[victim];
     }
 
-    const remainingRatio = Math.max(0.06, (cap - currentVal) / cap);
-    const baseTransfer =
-      right.templateId === 'hunter_mark' && statKey === 'atk'
-        ? 50
-        : ingVal * 0.42;
-    const gain = Math.max(1, Math.round(baseTransfer * remainingRatio));
-    const newVal = Math.min(cap, currentVal + gain);
+    displacedStat = victim;
+    incomingDisplacingStat = statKey;
+  }
+
+  const cap = nextCaps[statKey] ?? baseCap;
+  const currentVal = nextStats[statKey] ?? 0;
+
+  if (currentVal < cap) {
+    let newVal: number;
+    if (right.templateId === 'hunter_mark' && statKey === 'atk') {
+      // Special GDD exception: Znak Łowcy in right slot gives flat +50 ATK (capped solely by maxCap)
+      newVal = Math.min(cap, currentVal + 50);
+    } else {
+      const remainingRatio = Math.max(0.06, (cap - currentVal) / cap);
+      const gain = Math.max(1, Math.round(ingVal * 0.42 * remainingRatio));
+      newVal = Math.min(cap, currentVal + gain);
+    }
+
     const actualGain = newVal - currentVal;
-
     if (actualGain > 0) {
       nextStats[statKey] = newVal;
       nextCaps[statKey] = cap;

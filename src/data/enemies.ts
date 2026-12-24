@@ -82,13 +82,13 @@ interface ClassStatProfile {
 
 const CLASS_PROFILES: Record<EnemyClassId, ClassStatProfile> = {
   footman: { hpMult: 1.0, atkMult: 1.0, defMult: 1.0, lckMult: 0.9 },
-  werewolf_hunter: { hpMult: 0.96, atkMult: 1.12, defMult: 0.85, lckMult: 1.2 },
-  cursed_draugr: { hpMult: 1.08, atkMult: 1.05, defMult: 1.25, lckMult: 0.85 },
-  heavy_knight: { hpMult: 1.55, atkMult: 1.35, defMult: 1.65, lckMult: 1.0 },
-  werewolf_berserker: { hpMult: 1.48, atkMult: 1.55, defMult: 1.15, lckMult: 1.45 },
-  draugr_chieftain: { hpMult: 1.65, atkMult: 1.42, defMult: 1.6, lckMult: 1.1 },
-  ancient_werewolf_alpha: { hpMult: 2.8, atkMult: 2.1, defMult: 1.6, lckMult: 1.9 },
-  cursed_knight: { hpMult: 3.8, atkMult: 2.5, defMult: 2.2, lckMult: 1.85 },
+  werewolf_hunter: { hpMult: 0.95, atkMult: 1.1, defMult: 0.85, lckMult: 1.15 },
+  cursed_draugr: { hpMult: 1.08, atkMult: 1.04, defMult: 1.2, lckMult: 0.85 },
+  heavy_knight: { hpMult: 1.38, atkMult: 1.22, defMult: 1.45, lckMult: 1.0 },
+  werewolf_berserker: { hpMult: 1.32, atkMult: 1.35, defMult: 1.08, lckMult: 1.3 },
+  draugr_chieftain: { hpMult: 1.44, atkMult: 1.28, defMult: 1.4, lckMult: 1.05 },
+  ancient_werewolf_alpha: { hpMult: 2.5, atkMult: 1.9, defMult: 1.4, lckMult: 1.8 },
+  cursed_knight: { hpMult: 3.2, atkMult: 1.95, defMult: 1.65, lckMult: 1.55 },
 };
 
 let enemyInstanceCounter = 1;
@@ -145,7 +145,8 @@ export function createEnemyInstance(
       };
     }
 
-    const scale = Math.pow(level / 15, 1.45);
+    const scale =
+      level < 15 ? Math.pow(level / 15, 3.1) : Math.pow(level / 15, 1.2);
     const maxHp = Math.max(180, Math.round(4337 * scale));
     return {
       id: `enemy-${classId}-${enemyInstanceCounter++}`,
@@ -165,12 +166,12 @@ export function createEnemyInstance(
   }
 
   const profile = CLASS_PROFILES[classId];
-  const effectiveLevel = level + Math.max(0, playerLevel - level) * 0.15;
+  const effectiveLevel = level + Math.max(0, playerLevel - level) * 0.12;
 
-  const baseHp = 18 + effectiveLevel * 12 + Math.pow(effectiveLevel, 2.02) * 3.4;
-  const baseAtk = 6 + effectiveLevel * 3.0 + Math.pow(effectiveLevel, 1.72) * 1.15;
-  const baseDef = 1.5 + effectiveLevel * 1.7 + Math.pow(effectiveLevel, 1.45) * 0.72;
-  const baseLck = 2.5 + effectiveLevel * 1.5 + Math.pow(effectiveLevel, 1.35) * 0.55;
+  const baseHp = 12 + effectiveLevel * 8 + Math.pow(effectiveLevel, 1.85) * 3.1;
+  const baseAtk = 4 + effectiveLevel * 2.0 + Math.pow(effectiveLevel, 1.58) * 1.15;
+  const baseDef = 1 + effectiveLevel * 1.2 + Math.pow(effectiveLevel, 1.3) * 0.85;
+  const baseLck = 2 + effectiveLevel * 1.2 + Math.pow(effectiveLevel, 1.22) * 0.6;
 
   const maxHp = Math.max(22, Math.round(baseHp * profile.hpMult));
   const atk = Math.max(8, Math.round(baseAtk * profile.atkMult));
@@ -206,19 +207,20 @@ export function generateWaveForLevel(
 
 /**
  * Generates Victory loot strictly from the level's drop table (+ guaranteedFirstClearDrops on 1st clear).
+ * Always returns exactly 3 loot slots.
  */
 export function generateVictoryLootForLevel(
   levelDef: LevelDefinition,
   isFirstClear: boolean,
   rng: () => number = Math.random,
 ): (ItemInstance | null)[] {
-  const slots: (ItemInstance | null)[] = [null, null, null, null];
+  const slots: (ItemInstance | null)[] = [null, null, null];
   let cursor = 0;
 
-  // 1. Place guaranteed first-clear drops first
+  // 1. Place guaranteed first-clear drops first (up to 3 slots)
   if (isFirstClear && levelDef.guaranteedFirstClearDrops) {
     for (const templateId of levelDef.guaranteedFirstClearDrops) {
-      if (cursor >= 4) break;
+      if (cursor >= 3) break;
       slots[cursor++] = createItemInstance(templateId);
     }
   }
@@ -229,12 +231,12 @@ export function generateVictoryLootForLevel(
     levelDef.type === 'boss' ||
     levelDef.type === 'bonus' ||
     isFirstClear
-      ? 4
-      : 2 + Math.floor(rng() * 2); // 2 or 3 drops on normal repeat farm
+      ? 3
+      : 2 + Math.floor(rng() * 2); // 2 or 3 drops on normal repeat clears
 
   const pool = levelDef.lootPool;
   if (pool.length > 0) {
-    while (cursor < Math.min(4, desiredCount)) {
+    while (cursor < Math.min(3, desiredCount)) {
       const pickedId = pool[Math.floor(rng() * pool.length)];
       slots[cursor++] = createItemInstance(pickedId);
     }

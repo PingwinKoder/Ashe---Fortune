@@ -232,7 +232,7 @@ export function VictoryScreen() {
             </div>
           )}
 
-          {/* 4 Interactive Loot Slots + "Zabierz wszystko" Button */}
+          {/* 3 Interactive Loot Slots + "Zabierz wszystko" Button */}
           <div className="wood-card rounded-xl px-4 py-2.5">
             <div className="mb-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -269,7 +269,7 @@ export function VictoryScreen() {
               </button>
             </div>
 
-            <div className="grid grid-cols-4 gap-2.5 xl:gap-3">
+            <div className="grid grid-cols-3 gap-2.5 xl:gap-3">
               {victoryLoot.map((item, idx) => {
                 const slotRef: SlotRef = { zone: 'loot', index: idx };
                 const isBeingDragged = activeDrag

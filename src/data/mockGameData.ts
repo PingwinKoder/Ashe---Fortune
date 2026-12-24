@@ -26,7 +26,7 @@ export const INITIAL_PLAYER: PlayerState = {
   title: 'Łowczyni Pogranicza',
   level: 1,
   xp: 0,
-  xpToNext: 120,
+  xpToNext: 50,
   baseStats: {
     hp: 100,
     def: 5,

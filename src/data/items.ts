@@ -239,7 +239,7 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     baseStats: { lck: 20 },
     maxCaps: { lck: 30 },
     canEnchant: false,
-    description: 'Zwiększa szansę na trafienia krytyczne i cenniejsze łupy.',
+    description: 'Zwiększa szansę na trafienia krytyczne oraz pełny blok tarczą (0 obrażeń).',
   },
 
   // Duże (Poz. 10+)
@@ -393,9 +393,9 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
   },
 
   // =========================================================================
-  // D. AKCESORIA (17 szt.)
+  // D. AKCESORIA (21 szt.)
   // =========================================================================
-  // Podstawowe Medaliony i Bransoletki (4 typy)
+  // Podstawowe Medaliony i Bransoletki — Tier 1 (Akt I)
   medallion_hp: {
     id: 'medallion_hp',
     name: 'Medalion Zdrowia',
@@ -403,8 +403,8 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     rarity: 'common',
     icon: 'medallion',
     accentColor: '#4ade80',
-    baseStats: { hp: 35 },
-    maxCaps: { hp: 150 },
+    baseStats: { hp: 25 },
+    maxCaps: { hp: 50 },
     canEnchant: false,
     description: 'Rzeźbiony medalion z bursztynem zwiększający maksymalne zdrowie Ashe.',
   },
@@ -416,7 +416,7 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     icon: 'bracelet',
     accentColor: '#60a5fa',
     baseStats: { def: 15 },
-    maxCaps: { def: 80 },
+    maxCaps: { def: 30 },
     canEnchant: false,
     description: 'Kuta bransoleta strażników wzmacniająca odporność na ataki wrogów.',
   },
@@ -428,7 +428,7 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     icon: 'medallion',
     accentColor: '#f87171',
     baseStats: { atk: 20 },
-    maxCaps: { atk: 100 },
+    maxCaps: { atk: 40 },
     canEnchant: false,
     description: 'Karmazynowy wisiorek dodający siły każdemu uderzeniu.',
   },
@@ -439,10 +439,60 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     rarity: 'common',
     icon: 'bracelet',
     accentColor: '#facc15',
-    baseStats: { lck: 20 },
-    maxCaps: { lck: 100 },
+    baseStats: { lck: 15 },
+    maxCaps: { lck: 30 },
     canEnchant: false,
     description: 'Pleciona opaska ze złotymi paciorkami przynosząca szczęście w łowach.',
+  },
+
+  // Duże Medaliony i Bransoletki — Tier 2 (Akt II, Poz. 10+)
+  large_medallion_hp: {
+    id: 'large_medallion_hp',
+    name: 'Duży Medalion Zdrowia',
+    category: 'accessory',
+    rarity: 'uncommon',
+    icon: 'medallion',
+    accentColor: '#22c55e',
+    baseStats: { hp: 75 },
+    maxCaps: { hp: 150 },
+    canEnchant: false,
+    description: 'Masywny klejnot witalności z Krwawej Doliny wyraźnie podnoszący maksymalne HP.',
+  },
+  large_bracelet_def: {
+    id: 'large_bracelet_def',
+    name: 'Duża Bransoletka Obrony',
+    category: 'accessory',
+    rarity: 'uncommon',
+    icon: 'bracelet',
+    accentColor: '#3b82f6',
+    baseStats: { def: 40 },
+    maxCaps: { def: 100 },
+    canEnchant: false,
+    description: 'Gruba, okuta bransoleta weteranów zapewniająca solidną obronę.',
+  },
+  large_medallion_atk: {
+    id: 'large_medallion_atk',
+    name: 'Duży Medalion Ataku',
+    category: 'accessory',
+    rarity: 'uncommon',
+    icon: 'medallion',
+    accentColor: '#ef4444',
+    baseStats: { atk: 50 },
+    maxCaps: { atk: 100 },
+    canEnchant: false,
+    description: 'Ciężki rubinowy klejnot bojowy mocno zwiększający siłę ataku Ashe.',
+  },
+  large_bracelet_lck: {
+    id: 'large_bracelet_lck',
+    name: 'Duża Bransoletka Szczęścia',
+    category: 'accessory',
+    rarity: 'uncommon',
+    icon: 'bracelet',
+    accentColor: '#eab308',
+    baseStats: { lck: 40 },
+    maxCaps: { lck: 100 },
+    canEnchant: false,
+    description: 'Złocista bransoleta z klejnotami podbijająca szansę na krytki i blok.',
   },
 
   // Specjalne akcesoria
@@ -453,10 +503,10 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     rarity: 'uncommon',
     icon: 'amulet',
     accentColor: '#fcd34d',
-    baseStats: { lck: 45 },
+    baseStats: { lck: 125 },
     maxCaps: { lck: 125 },
     canEnchant: false,
-    description: 'Trofeum z kła wilkołaka. Ostrzega przed zasadzką i zwiększa krytki.',
+    description: 'Trofeum z kła wilkołaka. Ostrzega przed zasadzką i zwiększa krytki oraz blok.',
   },
   venom_totem: {
     id: 'venom_totem',
@@ -501,10 +551,10 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     rarity: 'legendary',
     icon: 'seal',
     accentColor: '#fbbf24',
-    baseStats: { atk: 600, def: 600 },
+    baseStats: { atk: 250, def: 100 },
     maxCaps: { atk: 600, def: 600 },
     canEnchant: false,
-    description: 'Legendarna pieczęć weteranów północy. Potężny bonus zarówno do ATK, jak i DEF.',
+    description: 'Legendarna pieczęć weteranów północy. Ogromny potencjał rozwoju ATK i DEF (do 600/600).',
   },
   battle_rune: {
     id: 'battle_rune',
@@ -676,6 +726,7 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     baseStats: {},
     maxCaps: {},
     canEnchant: false,
+    edible: true,
     penalty: { hp: -200 },
     description: 'Żrący jad (-200 HP). Nie pij! Użyj jako składnika do tworzenia zabójczych akcesoriów.',
   },
@@ -689,6 +740,7 @@ export const ITEM_TEMPLATES: Record<string, ItemTemplate> = {
     baseStats: { hp: 10 },
     maxCaps: { hp: 10 },
     canEnchant: false,
+    edible: true,
     description: 'Krystalicznie czysta woda z górskiego potoku (10 HP). Baza do mikstur i oczyszczania.',
   },
   rotten_apple: {
@@ -785,6 +837,7 @@ export function createItemInstance(
     canEnchant: tpl.canEnchant,
     element,
     penalty: tpl.penalty ? { ...tpl.penalty } : undefined,
+    edible: tpl.edible,
     description: tpl.description,
   };
 }
